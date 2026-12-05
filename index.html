@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forja de NPCs & Bestiário D&D 5.5e (2024)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root {
+    --bg-page: #f4f0e6;
+    --bg-card: #fdfbf7;
+    --bg-panel: #ffffff;
+    --border-gold: #c9ad6a;
+    --crimson: #822000;
+    --crimson-light: #a32900;
+    --text-dark: #1d1a16;
+    --text-muted: #554e46;
+    --table-header: #e8e1d1;
+    --table-border: #d8cfb8;
+    --input-bg: #ffffff;
+    --input-border: #cccccc;
+    --box-tint: #eee6d3;
+    --spell-box-bg: #ebf8ff;
+    --spell-box-border: #bee3f8;
+    --spell-box-text: #2c5282;
+    --shadow-color: rgba(0,0,0,0.12);
+    --card-pattern: radial-gradient(circle at top right, rgba(201, 173, 106, 0.08), transparent 60%);
+  }
+
+  body.dark-mode {
+    --bg-page: #121110;
+    --bg-card: #1c1a17;
+    --bg-panel: #1f1d1a;
+    --border-gold: #9e8245;
+    --crimson: #d9532f;
+    --crimson-light: #f06543;
+    --text-dark: #ece6da;
+    --text-muted: #a69c8e;
+    --table-header: #2a2621;
+    --table-border: #3d3730;
+    --input-bg: #26231f;
+    --input-border: #443e36;
+    --box-tint: #28241e;
+    --spell-box-bg: #182838;
+    --spell-box-border: #2a4763;
+    --spell-box-text: #90cdf4;
+    --shadow-color: rgba(0,0,0,0.45);
+    --card-pattern: radial-gradient(circle at top right, rgba(217, 83, 47, 0.08), transparent 60%);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg-page);
+    color: var(--text-dark);
+    margin: 0;
+    padding: 0;
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  .topbar {
+    background-color: #701a00;
+    color: white;
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .topbar-title { font-family: Georgia, serif; font-size: 1.25rem; font-weight: bold; }
+  .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .nav-btn {
+    background: rgba(255,255,255,0.14);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 7px 13px;
+    border-radius: 5px;
+    font-weight: 600;
+    cursor: pointer;
+    width: auto;
+    margin: 0;
+  }
+  .nav-btn.active { background: #fff; color: #701a00; border-color: #fff; }
+  .theme-btn { background: rgba(0,0,0,0.28); border-color: rgba(255,255,255,0.35); }
+
+  .main-container { padding: 20px; display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+  .sidebar {
+    width: 335px;
+    background: var(--bg-panel);
+    padding: 18px;
+    border-radius: 8px;
+    border: 1px solid var(--table-border);
+    box-shadow: 0 2px 10px var(--shadow-color);
+    height: fit-content;
+  }
+  .sidebar h2 {
+    margin: 15px 0 8px 0;
+    color: var(--crimson);
+    font-size: 0.98rem;
+    border-bottom: 1px solid var(--table-border);
+    padding-bottom: 5px;
+  }
+  .sidebar h2:first-child { margin-top: 0; }
+  .control-group { margin-bottom: 10px; }
+  .control-group label { display: block; font-weight: 600; font-size: 0.82rem; margin-bottom: 3px; color: var(--text-muted); }
+  select, input, button {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--input-border);
+    background-color: var(--input-bg);
+    color: var(--text-dark);
+    border-radius: 5px;
+    font-size: 0.88rem;
+  }
+  input[type="file"] { padding: 5px; font-size: 0.78rem; cursor: pointer; }
+  button {
+    background-color: #822000;
+    color: white;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 5px;
+  }
+  button:hover { opacity: 0.92; }
+  button.secondary { background-color: #4a5568; }
+  button.blank-btn { background-color: #2f855a; }
+  button.export-btn { background-color: #b7791f; }
+  button.small { padding: 4px 9px; font-size: 0.78rem; width: auto; margin-top: 0; }
+  .btn-row { display: flex; gap: 6px; }
+  .srd-status { font-size: 0.76rem; color: #38a169; margin-top: 4px; font-weight: 600; }
+
+  /* CARTÃO / STATBLOCK D&D 5.5e */
+  .statblock-wrapper { flex: 1; min-width: 350px; max-width: 900px; display: flex; flex-direction: column; gap: 10px; }
+  .sheet-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: var(--bg-panel);
+    padding: 10px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--table-border);
+  }
+  .toolbar-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+  .statblock {
+    background-color: var(--bg-card);
+    background-image: var(--card-pattern);
+    border: 2px solid var(--border-gold);
+    border-top: 6px solid var(--crimson);
+    border-bottom: 6px solid var(--crimson);
+    border-radius: 6px;
+    padding: 24px;
+    box-shadow: 0 6px 20px var(--shadow-color);
+    position: relative;
+  }
+
+  .header-block {
+    border-bottom: 2px solid var(--crimson);
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+  }
+  .header-info { flex: 1; }
+  .creature-name {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.85rem;
+    font-weight: bold;
+    color: var(--crimson);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0;
+  }
+  .creature-meta { font-style: italic; color: var(--text-muted); font-size: 0.96rem; margin-top: 3px; }
+
+  .portrait-box {
+    width: 112px;
+    height: 112px;
+    border: 2px solid var(--border-gold);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--box-tint);
+    display: none;
+    position: relative;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .portrait-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .portrait-remove {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    background: rgba(0,0,0,0.65);
+    color: #fff;
+    border: none;
+    border-radius: 3px;
+    width: 20px !important;
+    height: 20px;
+    padding: 0;
+    font-size: 0.7rem;
+    line-height: 1;
+  }
+
+  .columns { display: grid; grid-template-columns: 1fr 1.25fr; gap: 24px; }
+  @media (max-width: 740px) { .columns { grid-template-columns: 1fr; } }
+  .top-stats { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.94rem; line-height: 1.65; }
+  .stat-label { font-weight: bold; color: var(--crimson); }
+  .inline-num {
+    width: 54px;
+    padding: 2px 4px;
+    font-weight: bold;
+    text-align: center;
+    border: 1px dashed var(--border-gold);
+    background: transparent;
+    color: var(--text-dark);
+  }
+
+  /* COMPRA DE PONTOS E TABELA DE ATRIBUTOS */
+  .point-buy-bar {
+    display: none;
+    background: var(--box-tint);
+    border: 1px solid var(--border-gold);
+    border-radius: 5px;
+    padding: 6px 10px;
+    margin-bottom: 8px;
+    font-size: 0.84rem;
+    font-weight: bold;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .ability-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 14px 0; }
+  .ability-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; text-align: center; }
+  .ability-table th { font-size: 0.68rem; color: var(--text-muted); font-weight: 600; padding-bottom: 2px; }
+  .ability-table td { padding: 3px 2px; background: var(--table-header); border: 1px solid var(--table-border); }
+  .ability-table td.attr-name { font-weight: bold; color: var(--crimson); text-align: left; padding-left: 6px; }
+  .attr-ctrl { display: flex; align-items: center; justify-content: center; gap: 2px; }
+  .step-btn {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    margin: 0;
+    font-size: 0.75rem;
+    background: var(--box-tint);
+    color: var(--text-dark);
+    border: 1px solid var(--table-border);
+    border-radius: 3px;
+    line-height: 1;
+  }
+  .step-btn:hover { background: var(--crimson); color: #fff; }
+  .attr-input { width: 32px; padding: 1px; border: none; background: transparent; color: var(--text-dark); font-weight: bold; text-align: center; }
+
+  .details-list { font-size: 0.91rem; line-height: 1.65; }
+  .details-list div { margin-bottom: 4px; }
+
+  .spell-casting-bar {
+    margin-top: 10px;
+    padding: 8px 10px;
+    background: var(--spell-box-bg);
+    border: 1px solid var(--spell-box-border);
+    border-radius: 5px;
+    font-size: 0.84rem;
+    color: var(--spell-box-text);
+  }
+  .spell-attr-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .spell-attr-select {
+    width: auto;
+    padding: 3px 8px;
+    font-size: 0.82rem;
+    font-weight: bold;
+    border-radius: 4px;
+  }
+  .spell-slots-sub { margin-top: 5px; font-size: 0.82rem; display: none; }
+
+  .power-box {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: var(--box-tint);
+    border-left: 3px solid var(--crimson);
+    border-radius: 4px;
+  }
+
+  .section-title {
+    font-family: Georgia, serif;
+    font-size: 1.05rem;
+    color: var(--crimson);
+    border-bottom: 1px solid var(--crimson);
+    padding-bottom: 3px;
+    margin: 15px 0 8px 0;
+    text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .section-title:first-child { margin-top: 0; }
+  .action-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 9px; font-size: 0.92rem; line-height: 1.45; }
+  .action-text { flex: 1; }
+  .action-name { font-weight: bold; font-style: italic; }
+  .spell-badge {
+    display: inline-block;
+    background: var(--spell-box-bg);
+    color: var(--spell-box-text);
+    border: 1px solid var(--spell-box-border);
+    font-size: 0.76rem;
+    font-weight: bold;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-right: 4px;
+  }
+  .warn-badge { display: inline-block; background: #fed7d7; color: #9b2c2c; font-size: 0.76rem; font-weight: bold; padding: 1px 6px; border-radius: 4px; margin-left: 4px; }
+  .mastery-tag { display: inline-block; background: #e6fffa; color: #234e52; border: 1px solid #b2f5ea; font-size: 0.75rem; font-weight: 600; padding: 0 5px; border-radius: 3px; margin-left: 4px; }
+  .remove-btn {
+    background: var(--box-tint);
+    color: var(--text-muted);
+    border: 1px solid var(--table-border);
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-size: 0.78rem;
+    font-weight: bold;
+    cursor: pointer;
+    width: auto !important;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+  .remove-btn:hover { background: #c53030; color: white; border-color: #c53030; }
+
+  [contenteditable="true"]:hover { background-color: rgba(201, 173, 106, 0.22); outline: 1px dashed var(--border-gold); cursor: text; }
+
+  /* Modo captura PNG limpa */
+  .statblock.capturing .remove-btn,
+  .statblock.capturing .step-btn,
+  .statblock.capturing .section-title button,
+  .statblock.capturing .portrait-remove,
+  .statblock.capturing .spell-attr-select {
+    display: none !important;
+  }
+
+  /* GALERIA */
+  .gallery-container { max-width: 960px; margin: 24px auto; padding: 0 20px; display: none; }
+  .gallery-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+  .gallery-header h1 { margin: 0; font-size: 1.5rem; }
+  .gallery-actions { display: flex; gap: 8px; }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
+  .filter-pill { width: auto; padding: 6px 14px; border-radius: 20px; background: var(--bg-panel); color: var(--text-dark); border: 1px solid var(--table-border); font-size: 0.85rem; margin: 0; }
+  .filter-pill.active { background: #822000; color: white; border-color: #822000; }
+  .npc-card-list { display: flex; flex-direction: column; gap: 10px; }
+  .npc-row-card { background: var(--bg-panel); border: 1px solid var(--table-border); border-radius: 8px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .npc-row-info { cursor: pointer; flex: 1; display: flex; align-items: center; gap: 12px; }
+  .npc-row-thumb { width: 44px; height: 44px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border-gold); }
+  .npc-row-title { font-weight: bold; font-size: 1.05rem; }
+  .npc-row-sub { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
+  .npc-row-badges { display: flex; align-items: center; gap: 8px; }
+  .cr-pill { background: var(--bg-card); border: 1px solid var(--border-gold); color: var(--crimson); font-weight: bold; padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; }
+
+  /* POP-UP MODAL */
+  .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.65); z-index: 1000; justify-content: center; align-items: center; padding: 15px; }
+  .modal-box { background: var(--bg-panel); color: var(--text-dark); border: 1px solid var(--border-gold); width: 100%; max-width: 680px; max-height: 85vh; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--crimson); padding-bottom: 8px; margin-bottom: 12px; }
+  .modal-header h3 { margin: 0; color: var(--crimson); }
+  .modal-tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .modal-tab { flex: 1; min-width: 110px; padding: 7px; background: var(--box-tint); color: var(--text-dark); border: 1px solid var(--table-border); font-size: 0.82rem; margin: 0; }
+  .modal-tab.active { background: #822000; color: white; border-color: #822000; }
+  .modal-list { overflow-y: auto; flex: 1; border: 1px solid var(--table-border); border-radius: 5px; padding: 8px; margin-top: 8px; }
+  .catalog-card { padding: 10px; border-bottom: 1px solid var(--table-border); cursor: pointer; }
+  .catalog-card:hover { background: var(--box-tint); border-left: 3px solid var(--crimson); }
+  .catalog-title { font-weight: bold; color: var(--crimson); font-size: 0.94rem; }
+  .catalog-source { font-size: 0.75rem; color: var(--text-muted); margin-left: 6px; }
+  .catalog-desc { font-size: 0.84rem; color: var(--text-dark); margin-top: 4px; line-height: 1.4; }
+</style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="topbar-title">⚔️ Forja de NPCs & Bestiário — D&D 5.5e (2024)</div>
+    <div class="nav-tabs">
+      <button class="nav-btn active" id="navEditor" onclick="switchView('editor')">📝 Editor de Ficha</button>
+      <button class="nav-btn" id="navGallery" onclick="switchView('gallery')">📚 Meus NPCs Salvos (<span id="savedCount">0</span>)</button>
+      <button class="nav-btn theme-btn" id="themeToggleBtn" onclick="toggleDarkMode()">🌙 Modo Escuro</button>
+    </div>
+  </div>
+
+  <div class="main-container" id="editorView">
+    <div class="sidebar">
+      <h2>1. Ficha em Branco (Compra de Pontos)</h2>
+      <button class="blank-btn" onclick="startBlankPointBuy()">📄 Nova Ficha em Branco (27 pts)</button>
+
+      <h2>2. Gerador de NPC (Por Nível)</h2>
+      <div class="control-group">
+        <label>Nível do Personagem (1 a 20)</label>
+        <select id="levelSelect">
+          <option value="1">Nível 1 (BP +2)</option>
+          <option value="2">Nível 2 (BP +2)</option>
+          <option value="3" selected>Nível 3 — Subclasse (BP +2)</option>
+          <option value="4">Nível 4 — Talento/Atributo (BP +2)</option>
+          <option value="5">Nível 5 — Ataque Extra / 3º Círculo (BP +3)</option>
+          <option value="6">Nível 6 (BP +3)</option>
+          <option value="7">Nível 7 (BP +3)</option>
+          <option value="8">Nível 8 — Talento/Atributo (BP +3)</option>
+          <option value="9">Nível 9 — 5º Círculo (BP +4)</option>
+          <option value="10">Nível 10 (BP +4)</option>
+          <option value="11">Nível 11 — Poder Elevado (BP +4)</option>
+          <option value="12">Nível 12 — Talento/Atributo (BP +4)</option>
+          <option value="13">Nível 13 — 7º Círculo (BP +5)</option>
+          <option value="14">Nível 14 (BP +5)</option>
+          <option value="15">Nível 15 (BP +5)</option>
+          <option value="16">Nível 16 — Talento/Atributo (BP +5)</option>
+          <option value="17">Nível 17 — 9º Círculo (BP +6)</option>
+          <option value="18">Nível 18 (BP +6)</option>
+          <option value="19">Nível 19 — Dádiva Épica (BP +6)</option>
+          <option value="20">Nível 20 — Ápice Épico (BP +6)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label>Espécie</label>
+        <select id="speciesSelect">
+          <option value="human">Humano (Versátil)</option>
+          <option value="elf">Elfo (Visão no Escuro 18 m / Feérico)</option>
+          <option value="dwarf">Anão (Visão no Escuro 36 m / Veneno)</option>
+          <option value="orc">Orc (Visão no Escuro 36 m / Implacável)</option>
+          <option value="dragonborn">Draconato (Visão no Escuro 18 m / Sopro)</option>
+          <option value="tiefling">Tiefling (Visão no Escuro 18 m / Infernal)</option>
+          <option value="goliath">Golias (Vigor de Gigante / 10,5 m)</option>
+          <option value="halfling">Pequenino (Sortudo / Tamanho P)</option>
+          <option value="gnome">Gnomo (Visão no Escuro 18 m / Tamanho P)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label>Classe</label>
+        <select id="classSelect" onchange="updateSubclassOptions()">
+          <option value="fighter">Guerreiro</option>
+          <option value="barbarian">Bárbaro</option>
+          <option value="paladin">Paladino</option>
+          <option value="rogue">Ladino</option>
+          <option value="ranger">Patrulheiro</option>
+          <option value="monk">Monge</option>
+          <option value="wizard">Mago</option>
+          <option value="cleric">Clérigo</option>
+          <option value="warlock">Bruxo</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label>Subclasse (Ativa a partir do Nível 3)</label>
+        <select id="subclassSelect"></select>
+      </div>
+
+      <button onclick="generateLeveledNPC()">🎲 Gerar NPC por Nível</button>
+
+      <h2>3. Bestiário Oficial (Monstros por ND)</h2>
+      <div class="control-group">
+        <label>Importar monsters.json (Opcional)</label>
+        <input type="file" id="jsonFileInput" accept=".json" onchange="handleFileUpload(event)">
+        <div class="srd-status" id="srdStatus">Conectando dados em PT-BR...</div>
+      </div>
+
+      <div class="control-group">
+        <label>Buscar Monstro</label>
+        <input type="text" id="srdSearch" placeholder="Ex: Cavaleiro, Dragão, Goblin..." oninput="filterSRD()">
+        <select id="srdSelect" size="4" style="margin-top:6px;" onchange="loadFromSRD()">
+          <option disabled>Carregando...</option>
+        </select>
+      </div>
+
+      <h2>4. Retrato da Criatura / NPC</h2>
+      <div class="btn-row">
+        <button class="small secondary" style="flex:1;" onclick="document.getElementById('portraitUploadInput').click()">🖼️ Enviar Imagem</button>
+        <button class="small" style="flex:1; background:#553c9a;" id="genImgBtn" onclick="generatePortraitImage()">✨ Gerar Imagem</button>
+      </div>
+      <input type="file" id="portraitUploadInput" accept="image/*" style="display:none;" onchange="handlePortraitUpload(event)">
+
+      <button class="secondary" style="margin-top:14px;" onclick="saveCurrent()">💾 Salvar em Meus NPCs</button>
+    </div>
+
+    <!-- ÁREA DA FICHA -->
+    <div class="statblock-wrapper">
+      <div class="sheet-toolbar">
+        <div class="toolbar-group">
+          <button class="small" style="background:#2b6cb0;" id="translateBtn" onclick="translateCurrentSheet()">🌐 Traduzir Ficha</button>
+          <button class="small export-btn" id="exportPngBtn" onclick="exportStatblockPNG()">📸 Baixar Ficha (PNG)</button>
+        </div>
+        <div style="font-size:0.8rem; color:var(--text-muted);">
+          Clique em qualquer texto para editar diretamente
+        </div>
+      </div>
+
+      <!-- CARTÃO DA FICHA -->
+      <div class="statblock" id="statblock">
+        <div class="header-block">
+          <div class="header-info">
+            <h1 class="creature-name" id="name" contenteditable="true">Capitão da Guarda</h1>
+            <div class="creature-meta" id="meta" contenteditable="true">Humanoide (Humano) Médio, Leal e Neutro</div>
+          </div>
+          <div class="portrait-box" id="portraitBox">
+            <img id="portraitImg" alt="Retrato" crossorigin="anonymous">
+            <button class="portrait-remove" title="Remover imagem" onclick="removePortrait()">✕</button>
+          </div>
+        </div>
+
+        <div class="columns">
+          <div>
+            <div class="top-stats">
+              <div>
+                <div><span class="stat-label">CA</span> <input type="number" id="ac" class="inline-num" value="16" onchange="recalculatePower()"></div>
+                <div><span class="stat-label">PV</span> <input type="number" id="hp" class="inline-num" value="32" onchange="recalculatePower()"> <span id="hpFormula" style="color:var(--text-muted); font-size:0.84rem;">(3d10 + 6)</span></div>
+                <div><span class="stat-label">Deslocamento</span> <span id="speed" contenteditable="true">9 m (30 pés)</span></div>
+              </div>
+              <div style="text-align: right;">
+                <div><span class="stat-label">Iniciativa</span> <span id="initDisplay">+2 (12)</span></div>
+              </div>
+            </div>
+
+            <div class="point-buy-bar" id="pointBuyBar">
+              <span>Compra de Pontos (Base 8):</span>
+              <span id="pointsRemaining" style="color:#38a169;">27 / 27 pts</span>
+            </div>
+
+            <div class="ability-grid">
+              <table class="ability-table">
+                <tr><th></th><th>VALOR</th><th>MOD</th><th>SALV</th></tr>
+                <tr>
+                  <td class="attr-name">FOR</td>
+                  <td><div class="attr-ctrl"><button class="step-btn" onclick="stepAttr('str', -1)">-</button><input type="number" id="str" class="attr-input" value="16" onchange="onAttributeChange('str')"><button class="step-btn" onclick="stepAttr('str', 1)">+</button></div></td>
+                  <td id="strMod">+3</td>
+                  <td id="strSave">+5</td>
+                </tr>
+                <tr>
+                  <td class="attr-name">INT</td>
+                  <td><div class="attr-ctrl"><button class="step-btn" onclick="stepAttr('int', -1)">-</button><input type="number" id="int" class="attr-input" value="10" onchange="onAttributeChange('int')"><button class="step-btn" onclick="stepAttr('int', 1)">+</button></div></td>
+                  <td id="intMod">+0</td>
+                  <td id="intSave">+0</td>
+                </tr>
+              </table>
+
+              <table class="ability-table">
+                <tr><th></th><th>VALOR</th><th>MOD</th><th>SALV</th></tr>
+                <tr>
+                  <td class="attr-name">DES</td>
+                  <td><div class="attr-ctrl"><button class="step-btn" onclick="stepAttr('dex', -1)">-</button><input type="number" id="dex" class="attr-input" value="14" onchange="onAttributeChange('dex')"><button class="step-btn" onclick="stepAttr('dex', 1)">+</button></div></td>
+                  <td id="dexMod">+2</td>
+                  <td id="dexSave">+2</td>
+                </tr>
+                <tr>
+                  <td class="attr-name">SAB</td>
+                  <td><div class="attr-ctrl"><button class="step-btn" onclick="stepAttr('wis', -1)">-</button><input type="number" id="wis" class="attr-input" value="12" onchange="onAttributeChange('wis')"><button class="step-btn" onclick="stepAttr('wis', 1)">+</button></div></td>
+                  <td id="wisMod">+1</td>
+                  <td id="wisSave">+3</td>
+                </tr>
+              </table>
+
+              <table class="ability-table">
+                <tr><th></th><th>VALOR</th><th>MOD</th><th>SALV</th></tr>
+                <tr>
+                  <td class="attr-name">CON</td>
+                  <td><div class="attr-ctrl"><button class="step-btn" onclick="stepAttr('con', -1)">-</button><input type="number" id="con" class="attr-input" value="14" onchange="onAttributeChange('con')"><button class="step-btn" onclick="stepAttr('con', 1)">+</button></div></td>
+                  <td id="conMod">+2</td>
+                  <td id="conSave">+2</td>
+                </tr>
+              </table>
+
+              <table class="ability-table">
+                <tr><th></th><th>VALOR</th><th>MOD</th><th>SALV</th></tr>
+                <tr>
+                  <td class="attr-name">CAR</td>
+                  <td><div class="attr-ctrl"><button class="step-btn" onclick="stepAttr('cha', -1)">-</button><input type="number" id="cha" class="attr-input" value="12" onchange="onAttributeChange('cha')"><button class="step-btn" onclick="stepAttr('cha', 1)">+</button></div></td>
+                  <td id="chaMod">+1</td>
+                  <td id="chaSave">+1</td>
+                </tr>
+              </table>
+            </div>
+
+            <div class="details-list">
+              <div><span class="stat-label">Perícias</span> <span id="skills" contenteditable="true">Atletismo +5, Percepção +3</span></div>
+              <div><span class="stat-label">Resistências</span> <span id="resistances" contenteditable="true">Nenhuma</span></div>
+              <div><span class="stat-label">Imunidades</span> <span id="immunities" contenteditable="true">Nenhuma</span></div>
+              <div><span class="stat-label">Sentidos</span> <span id="senses" contenteditable="true">Percepção passiva 13</span></div>
+              <div><span class="stat-label">Idiomas</span> <span id="languages" contenteditable="true">Comum</span></div>
+
+              <!-- BLOCO DE CONJURAÇÃO COM ATRIBUTO SELECIONÁVEL E CD DINÂMICA -->
+              <div class="spell-casting-bar" id="spellCastingBar">
+                <div class="spell-attr-row">
+                  <span><strong>🔮 Conjuração:</strong> <span id="spellStatsSummary">CD 10 | Ataque +2</span></span>
+                  <select id="spellAttrSelect" class="spell-attr-select" onchange="onSpellAttrChange()">
+                    <option value="int">Atributo: INT</option>
+                    <option value="wis">Atributo: SAB</option>
+                    <option value="cha">Atributo: CAR</option>
+                  </select>
+                </div>
+                <div class="spell-slots-sub" id="spellSlotsSub" contenteditable="true"></div>
+              </div>
+
+              <div class="power-box">
+                <span class="stat-label" id="powerLabel">Nível / ND</span> <strong id="crDisplay">Nível 3 • ND 2.0 (XP 450; BP +2)</strong>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-title">
+              <span>Características</span>
+              <button class="small" onclick="openPicker('traits')">+ Característica</button>
+            </div>
+            <div id="traitsContainer"></div>
+
+            <div class="section-title">
+              <span>Ações (Armas & Magias)</span>
+              <button class="small" onclick="openPicker('actions')">+ Arma / Magia</button>
+            </div>
+            <div id="actionsContainer"></div>
+
+            <div class="section-title">
+              <span>Ações Bônus</span>
+              <button class="small" onclick="openPicker('bonus')">+ Ação Bônus</button>
+            </div>
+            <div id="bonusContainer"></div>
+
+            <div class="section-title">
+              <span>Reações</span>
+              <button class="small" onclick="openPicker('reactions')">+ Reação</button>
+            </div>
+            <div id="reactionsContainer"></div>
+
+            <div class="section-title">
+              <span>Ações Lendárias</span>
+              <button class="small" onclick="openPicker('legendary')">+ Lendária</button>
+            </div>
+            <div id="legendaryContainer"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GALERIA MEUS NPCS -->
+  <div class="gallery-container" id="galleryView">
+    <div class="gallery-header">
+      <h1>Meus NPCs e Monstros Salvos</h1>
+      <div class="gallery-actions">
+        <button class="small" onclick="switchView('editor')">+ Novo NPC</button>
+        <button class="small secondary" onclick="exportAllNPCs()">📤 Exportar Tudo</button>
+        <button class="small secondary" onclick="document.getElementById('importBackupInput').click()">📥 Importar</button>
+        <input type="file" id="importBackupInput" accept=".json" style="display:none;" onchange="importAllNPCs(event)">
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <input type="text" id="gallerySearch" placeholder="Buscar por nome, espécie ou classe..." style="max-width: 280px;" oninput="renderGallery()">
+      <button class="filter-pill active" onclick="setGalleryFilter('all', this)">Todos</button>
+      <button class="filter-pill" onclick="setGalleryFilter('melee', this)">⚔️ Corpo a Corpo</button>
+      <button class="filter-pill" onclick="setGalleryFilter('caster', this)">🔮 Conjuradores</button>
+      <button class="filter-pill" onclick="setGalleryFilter('agile', this)">🏹 Ágeis</button>
+      <button class="filter-pill" onclick="setGalleryFilter('monster', this)">🐉 Monstros</button>
+    </div>
+
+    <div class="npc-card-list" id="galleryList"></div>
+  </div>
+
+  <!-- POP-UP MODAL -->
+  <div class="modal-overlay" id="pickerModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle">Adicionar Item</h3>
+        <button class="small" style="background:#718096;" onclick="closePicker()">Fechar ✕</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="modal-tab active" id="tabWeapons" onclick="switchModalTab('weapons')">⚔️ Armas 2024 (PT)</button>
+        <button class="modal-tab" id="tabSpells" onclick="switchModalTab('spells')">🔮 Magias & Truques (PT)</button>
+        <button class="modal-tab" id="tabCatalog" onclick="switchModalTab('catalog')">🐉 Habilidades SRD</button>
+        <button class="modal-tab" id="tabCustom" onclick="addBlankItem()">+ Em Branco</button>
+      </div>
+
+      <input type="text" id="modalSearch" placeholder="Filtrar por nome, círculo, propriedade ou maestria..." oninput="filterModalItems()">
+      <div class="modal-list" id="modalList"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
